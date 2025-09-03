@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Автомобиль добавлен{% endblock %}
+
+{% block content %}
+<h1>Автомобиль добавлен</h1>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+{% if car %}
+  <p><strong>{{ car.name }}</strong>{% if car.year %} ({{ car.year }}){% endif %}{% if car.origin %} — {{ car.origin }}{% endif %}</p>
+  <p>Слаг: <code>{{ car.slug }}</code></p>
+
+  <p>
+    <a class="btn" href="{% url 'car_detail' slug=car.slug %}">Открыть страницу автомобиля</a>
+    <a class="btn" href="{% url 'car_add' %}">Добавить ещё</a>
+    <a class="btn" href="/">На главную</a>
+  </p>
+{% else %}
+  <p>Данные не найдены. Вернитесь на <a href="{% url 'car_add' %}">форму</a>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,149 @@
+{% load static %}
+{% load app_tags %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Раритетные автомобили{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
+  <link rel="shortcut icon" href="{% static 'img/favicon.png' %}" type="image/png">
+  <link rel="icon" href="{% static 'favicon.ico' %}?v=1" sizes="any">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">  
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <script>
+    (function(){
+      // удалить все существующие link rel*=icon
+      document.querySelectorAll('link[rel*="icon"]').forEach(n => n.remove());
+      // вставить нашу каноническую
+      const l1 = document.createElement('link');
+      l1.rel  = 'icon';
+      l1.type = 'image/png';
+      l1.href = "{% static 'img/favicon.png' %}?v=1";
+      document.head.appendChild(l1);
+    
+      const l2 = document.createElement('link');
+      l2.rel  = 'shortcut icon';
+      l2.type = 'image/png';
+      l2.href = "{% static 'img/favicon.png' %}?v=1";
+      document.head.appendChild(l2);
+    })();
+    </script>
+{# — Верхний баннер (просто цветной блок) — #}
+<div class="top-banner">
+  <div class="container top-banner__inner">
+    <span class="top-banner__tagline">Каталог раритетных автомобилей</span>
+  </div>
+</div>
+
+{# — Полоса тегов — #}
+<section class="tags-bar">
+  <div class="container">
+    {% show_all_tags %}
+  </div>
+</section>
+
+<main class="container">
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+{# Сентинел для «низа» — когда он входит в зону видимости, показываем нижнюю панель #}
+<div id="bottomSentinel"></div>
+
+
+
+{# — Нижняя панель: по углам и центр — #}
+<nav class="footer-nav" id="footerNav" aria-label="Быстрое меню">
+  <div class="container footer-nav__inner">
+    <div class="fn-left">
+      {% if user.is_authenticated %}
+        <span class="greeting">Привет, <b>{{ user.username }}</b></span>
+        <a class="fn-action" href="{% url 'profile' %}">Профиль</a>
+        <a class="fn-action" href="{% url 'logout' %}">Выйти</a>
+      {% else %}
+        <a class="fn-action" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Войти</a>
+        <a class="fn-action" href="{% url 'signup' %}?next={{ request.get_full_path|urlencode }}">Регистрация</a>
+      {% endif %}
+    </div>
+
+    <ul class="fn-center" role="list">
+      <li><a class="fn-link" href="{% url 'about' %}">О сайте</a></li>
+      <li><a class="fn-link" href="{% url 'cars_index' %}">Главная</a></li>
+      {% if perms.App.add_rarecar %}
+        <li><a class="fn-link" href="{% url 'car_add' %}">Добавить авто</a></li>
+      {% endif %}
+    </ul>
+
+    <div class="fn-right">
+      <span class="brand--footer">RareCars</span>
+    </div>
+  </div>
+</nav>
+
+<script>
+  (function(){
+    const nav  = document.getElementById('footerNav');
+    const sent = document.getElementById('bottomSentinel');
+    if (!nav || !sent) return;
+  
+    // Порог «почти короткой» страницы и ранний показ у низа
+    const THRESHOLD      = 200; // панель появится за 200px до низа
+    const SHORT_SLACK    = 200; // считаем страницу короткой, если она <= окно + 200px
+    const show = () => nav.classList.add('is-visible');
+    const hide = () => nav.classList.remove('is-visible');
+  
+    const isShortPage = () => {
+      const doc = document.documentElement;
+      const full = Math.max(document.body.scrollHeight, doc.scrollHeight);
+      return full <= (window.innerHeight + SHORT_SLACK);
+    };
+  
+    const checkBottom = () => {
+      // Если страница короткая или почти короткая — сразу показываем
+      if (isShortPage()) { show(); return; }
+  
+      // Иначе — показываем, когда остаётся THRESHOLD до низа
+      const doc = document.documentElement;
+      const full = Math.max(document.body.scrollHeight, doc.scrollHeight);
+      const scrolled = window.scrollY + window.innerHeight;
+      (full - scrolled) <= THRESHOLD ? show() : hide();
+    };
+  
+    // IntersectionObserver — основной механизм (раньше низа)
+    try {
+      const io = new IntersectionObserver(
+        ([e]) => e.isIntersecting ? show() : hide(),
+        { root: null, threshold: 0, rootMargin: `0px 0px -${THRESHOLD}px 0px` }
+      );
+      io.observe(sent);
+    } catch (e) { /* ок, fallback ниже */ }
+  
+    // Фолбэк в любом случае: подстраховываемся
+    window.addEventListener('scroll', checkBottom, { passive: true });
+    window.addEventListener('resize', checkBottom);
+  
+    // Важно: запускаем после первого кадра И после полной загрузки
+    const init = () => { requestAnimationFrame(checkBottom); };
+    if (document.readyState === 'complete') {
+      init();
+    } else {
+      window.addEventListener('load', init, { once: true });
+      requestAnimationFrame(checkBottom);
+    }
+  })();
+  </script>
+  
+  
+{% block extra_js %}{% endblock %}
+</body>
+</html>

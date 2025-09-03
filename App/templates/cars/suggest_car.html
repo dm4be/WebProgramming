@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Добавить автомобиль{% endblock %}
+
+{% block content %}
+<h1>Добавить автомобиль</h1>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <p>{{ form.slug.label_tag }} {{ form.slug }}</p>
+  <p>{{ form.name.label_tag }} {{ form.name }}</p>
+  <p>{{ form.year.label_tag }} {{ form.year }}</p>
+  <p>{{ form.origin.label_tag }} {{ form.origin }}</p>
+  <p>{{ form.short.label_tag }} {{ form.short }}</p>
+
+  <p>
+    {{ form.brand_input.label_tag }} {{ form.brand_input }}
+    <small class="muted">Выберите из списка или введите новый бренд</small>
+  </p>
+
+  {# ——— САМ datalist с подсказками ——— #}
+  <datalist id="brand-list">
+    {% for name in brand_suggestions %}
+      <option value="{{ name }}">
+    {% endfor %}
+  </datalist>
+
+  <fieldset>
+    <legend>Картинки (загрузка)</legend>
+    <p>{{ form.photo.label_tag }} {{ form.photo }}</p>
+  </fieldset>
+
+  <p>{{ form.tags.label_tag }} {{ form.tags }}</p>
+
+  <button class="btn" type="submit">Сохранить</button>
+  <a class="btn" href="{% url 'cars_index' %}">Отмена</a>
+</form>
+{% endblock %}

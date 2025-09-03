@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Загрузка файлов{% endblock %}
+
+{% block content %}
+<h1>Загрузка файлов</h1>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<form method="post" action="{% url 'files_upload' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn" type="submit">Загрузить</button>
+  <a class="btn" href="/">Отмена</a>
+</form>
+{% if debug %}
+  <hr>
+  <pre class="muted">
+method: {{ debug.method }}
+path: {{ debug.path }}
+content_type: {{ debug.content_type }}
+POST_keys: {{ debug.POST_keys }}
+FILES_keys: {{ debug.FILES_keys }}
+FILES_len: {{ debug.FILES_len }}
+  </pre>
+{% endif %}
+{% endblock %}
+
+

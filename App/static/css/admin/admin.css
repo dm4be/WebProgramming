@@ -1,0 +1,65 @@
+/* Светлая тема */
+:root,
+:root[data-theme="light"] {
+  --body-bg: #daf0ea;
+  --header-bg: #2c3e50;
+  --header-color: #ffffff;
+  --breadcrumbs-bg: #f4f4f9;
+  --link-fg: #2c3e50;
+  --button-bg: #e74c3c;
+  --button-fg: #ffffff;
+  --default-button-bg: #e74c3c;
+  --default-button-hover-bg: #cf3f31;
+  --hairline-color: #e8e8ee;
+}
+#header {
+    background-color: red !important;
+}
+body {
+    background-color: lightyellow !important;
+}
+
+/* Тёмная тема */
+:root[data-theme="dark"] {
+  --body-bg: #121417;
+  --header-bg: #0e1114;
+  --header-color: #ffffff;
+  --breadcrumbs-bg: #0e1114;
+  --link-fg: #d0d7de;
+  --button-bg: #e74c3c;
+  --button-fg: #ffffff;
+  --default-button-bg: #e74c3c;
+  --default-button-hover-bg: #cf3f31;
+  --hairline-color: #30363d;
+}
+
+/* Общие элементы, чтобы изменения были явно заметны на главной */
+#header { background: var(--header-bg) !important; color: var(--header-color) !important; }
+#header a { color: var(--header-color) !important; }
+div.breadcrumbs { background: var(--breadcrumbs-bg) !important; border-bottom: 1px solid var(--hairline-color) !important; }
+body { background: var(--body-bg) !important; }
+
+/* Карточки на главной (index) */
+.dashboard #content-main .module, 
+.dashboard #content .module {
+  border: 1px solid var(--hairline-color) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+.dashboard .module h2 { 
+  background: #f0f2f6 !important; 
+  padding: 8px 12px !important; 
+  border-bottom: 1px solid var(--hairline-color) !important;
+}
+
+/* Кнопки */
+.button, input[type=submit], .submit-row input, .deletelink {
+  background: var(--button-bg) !important;
+  color: var(--button-fg) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 8px 14px !important;
+  font-weight: 600;
+}
+.button.default, .submit-row input.default { background: var(--default-button-bg) !important; }
+.button:hover, .submit-row input:hover { background: var(--default-button-hover-bg) !important; }

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Страница {{ page_id }}{% endblock %}
+
+{% block content %}
+    <div class="page-section">
+        <h1>Страница {{ page_id }}</h1>
+        <div class="page-content">
+            <p>Вы находитесь на странице с номером {{ page_id }}.</p>
+            <div class="page-navigation">
+                <a href="{% url 'page' page_id=page_id|add:'-1' %}" class="btn" {% if page_id <= 1 %}disabled{% endif %}>Предыдущая</a>
+                <a href="{% url 'page' page_id=page_id|add:'1' %}" class="btn">Следующая</a>
+            </div>
+        </div>
+    </div>
+{% endblock %} 

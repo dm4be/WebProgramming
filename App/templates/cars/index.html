@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Раритетные автомобили — каталог{% endblock %}
+
+{% block content %}
+<h1>Раритетные автомобили</h1>
+<div class="tags-panel">
+  <div class="tags-flow">
+    <strong class="tags-title">Теги:</strong>
+
+    {# «Все» — сброс фильтра #}
+    <a href="{% url 'cars_index' %}{% if tag_sort %}?tagsort={{ tag_sort }}{% endif %}"
+       class="tag-chip{% if not active_tag %} is-active{% endif %}">
+      Все
+    </a>
+
+    {# Список тегов #}
+    {% for t in tags %}
+      <a
+        href="{% url 'cars_index' %}?tag={{ t.slug }}{% if tag_sort %}&tagsort={{ tag_sort }}{% endif %}"
+        class="tag-chip{% if active_tag == t.slug %} is-active{% endif %}"
+        title="Машин: {{ t.n }}"
+      >
+        {{ t.name }}<span class="tag-count">{{ t.n }}</span>
+      </a>
+    {% empty %}
+      <span class="muted">Теги ещё не добавлены</span>
+    {% endfor %}
+  </div>
+
+  {# СОРТИРОВКА ТЕГОВ — всегда отдельной строкой (ниже) #}
+  <div class="sort-flow">
+    <span class="sort-label">Сортировка тегов:</span>
+    <a class="tag-sort{% if tag_sort == 'name' %} is-active{% endif %}"
+       href="{% url 'cars_index' %}{% if active_tag %}?tag={{ active_tag }}&tagsort=name{% else %}?tagsort=name{% endif %}">
+      А→Я
+    </a>
+    <a class="tag-sort{% if tag_sort == 'count' %} is-active{% endif %}"
+       href="{% url 'cars_index' %}{% if active_tag %}?tag={{ active_tag }}&tagsort=count{% else %}?tagsort=count{% endif %}">
+      По популярности
+    </a>
+  </div>
+</div>
+<div class="cards-grid">
+    {% for car in cars %}
+    <a class="card" href="{% url 'car_detail' slug=car.slug %}">
+        <div class="card-image">
+          {% if car.photo %}
+          <img
+            src="{{ car.photo.url }}"
+            alt="{{ car.name }}"
+            loading="lazy" decoding="async">
+        {% else %}
+          <img
+            src="{% static 'cars/'|add:car.slug|add:'/1.jpg' %}?v={{ car.slug }}"
+            alt="{{ car.name }}"
+            loading="lazy" decoding="async"
+            onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/cccccc/666666?text={{ car.slug|urlencode }}';">
+        {% endif %}
+            {% if car.is_featured %}
+              <span class="badge-featured">Витрина</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <h3>{{ car.name }} ({{ car.year }})</h3>
+            <p class="muted">{{ car.origin }}</p>
+            <p>{{ car.short }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% if is_paginated %}
+  <nav class="pagination" aria-label="Навигация по страницам" style="margin-bottom: calc(var(--footer-nav-h, 44px) + 16px);">
+    {% if page_obj.has_previous %}
+      <a class="page prev" href="?page={{ page_obj.previous_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}" aria-label="Предыдущая">‹</a>
+    {% endif %}
+
+    {# маленькое «окно» вокруг текущей страницы #}
+    {% for num in page_obj.paginator.page_range %}
+      {% if num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+        {% if num == page_obj.number %}
+          <span class="page current" aria-current="page">{{ num }}</span>
+        {% else %}
+          <a class="page" href="?page={{ num }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}">{{ num }}</a>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a class="page next" href="?page={{ page_obj.next_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}" aria-label="Следующая">›</a>
+    {% endif %}
+  </nav>
+{% endif %}
+{% endblock %} 

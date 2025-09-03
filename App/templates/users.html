@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+
+{% block title %}Список пользователей{% endblock %}
+
+{% block content %}
+    <h1>Список пользователей (всего: {% users_count users %})</h1>
+
+    <ul>
+        {% for user in users %}
+            <li>
+                <strong>{{ user.name|upper }}</strong> —
+                {% if user.age >= 30 %}
+                    <span style="color: red;">{{ user.age }} лет</span>
+                {% else %}
+                    <span>{{ user.age }} лет</span>
+                {% endif %}
+                (<a href="mailto:{{ user.email }}">{{ user.email|default:"нет email" }}</a>)
+            </li>
+        {% empty %}
+            <li>Нет пользователей</li>
+        {% endfor %}
+    </ul>
+
+    <p>Общее количество пользователей: {{ users|length }}</p>
+{% endblock %}

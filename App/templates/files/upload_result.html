@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Файлы загружены{% endblock %}
+
+{% block content %}
+<h1>Файлы загружены</h1>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+{% if files %}
+  <ul>
+    {% for f in files %}
+      <li>
+        Исходное имя: <code>{{ f.original_name }}</code><br>
+        Сохранено как: <code>{{ f.file.name }}</code><br>
+        Ссылка: <a href="{{ f.file.url }}" target="_blank">{{ f.file.url }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <p><a class="btn" href="{% url 'files_upload' %}">Загрузить ещё</a> <a class="btn" href="/">На главную</a></p>
+{% else %}
+  <p>Ничего не загружено.</p>
+{% endif %}
+{% endblock %}

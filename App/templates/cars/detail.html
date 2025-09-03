@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load static auth_extras %}
+
+
+{% block title %}{{ car.name }} — {{ car.year }}{% endblock %}
+
+{% block content %}
+<h1>{{ car.name }} ({{ car.year }})</h1>
+<p class="muted">Страна: {{ car.origin }}</p>
+<p class="lead">{{ car.short }}</p>
+
+
+<p>
+  {% if user.is_authenticated %}
+  <form action="{% url 'car_like' slug=car.slug %}" method="post" style="display:inline">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-like">
+      {% if liked_by_me %}💔 Убрать лайк{% else %}❤ Лайк{% endif %}
+      <span> {{ like_count }} </span>
+    </button>
+  </form>
+  {% else %}
+  <a class="btn btn-like"
+     href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}"
+     role="button">
+    ❤ Лайк <span>{{ like_count }}</span>
+  </a>
+  {% endif %}
+  <span class="muted">Лайков: <b id="likes-count">{{ car.likes }}</b></span>
+</p>
+<form id="like-form" method="post" action="{% url 'car_like' slug=car.slug %}" style="display:none;">
+  {% csrf_token %}
+</form>
+<script>
+  (function() {
+    const btn = document.getElementById('like-btn');
+    const out = document.getElementById('likes-count');
+    const form = document.getElementById('like-form');
+    if (!btn || !out || !form) return;
+
+    const url = form.getAttribute('action');
+    const csrf = form.querySelector('input[name=csrfmiddlewaretoken]').value;
+
+    btn.addEventListener('click', async function() {
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'}
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        out.textContent = data.likes;
+      } catch (e) {
+        console.error(e);
+        alert('Не удалось поставить лайк. Попробуйте ещё раз.');
+      }
+    });
+  })();
+</script>
+{# --- конец вставки лайка --- #}
+
+{# чуть точнее условие по тегам #}
+{% if car.tags.exists %}
+  <div class="tags">
+    <strong>Теги:</strong>
+    <ul class="tags-list">
+      {% for t in car.tags.all %}
+        <li><a href="{{ t.get_absolute_url }}">{{ t.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<section class="detail-hero">
+  <div class="detail-media">
+    {% if car.photo %}
+      <img
+        src="{{ car.photo.url }}"
+        alt="{{ car.name }}"
+        loading="lazy" decoding="async"
+        onerror="this.onerror=null; this.src='https://via.placeholder.com/900x600/cccccc/666666?text={{ car.slug|urlencode }}';">
+    {% else %}
+      <img
+        src="{% static 'cars/'|add:car.slug|add:'/1.jpg' %}?v={{ car.slug }}"
+        alt="{{ car.name }}"
+        loading="lazy" decoding="async"
+        onerror="this.onerror=null; this.src='https://via.placeholder.com/900x600/cccccc/666666?text={{ car.slug|urlencode }}';">
+    {% endif %}
+  </div>
+
+  <aside class="detail-specs">
+    <h2>Характеристики</h2>
+    {% if car.profile %}
+      <dl class="specs">
+        <div class="spec-row">
+          <dt>Двигатель</dt>
+          <dd>{{ car.profile.engine|default:"—" }}</dd>
+        </div>
+        <div class="spec-row">
+          <dt>Мощность, л.с.</dt>
+          <dd>{% if car.profile.power_hp %}{{ car.profile.power_hp }}{% else %}—{% endif %}</dd>
+        </div>
+        <div class="spec-row">
+          <dt>Макс. скорость, км/ч</dt>
+          <dd>{% if car.profile.top_speed_kmh %}{{ car.profile.top_speed_kmh }}{% else %}—{% endif %}</dd>
+        </div>
+        <div class="spec-row">
+          <dt>Выпущено, шт.</dt>
+          <dd>{% if car.profile.produced_units %}{{ car.profile.produced_units }}{% else %}—{% endif %}</dd>
+        </div>
+      </dl>
+    {% else %}
+      <p class="muted">Характеристики будут добавлены позже.</p>
+    {% endif %}
+  </aside>
+</section>
+
+<p><a class="btn" href="/">← Вернуться к списку</a></p>
+<p>
+  {% if perms.App.change_rarecar %}
+    <a class="btn" href="{% url 'car_edit' slug=car.slug %}">Редактировать</a>
+  {% endif %}
+
+  {% if perms.App.delete_rarecar %}
+    <a class="btn btn-danger" href="{% url 'car_delete' slug=car.slug %}">Удалить</a>
+  {% endif %}
+</p>
+{% if user|hasperm:"App.can_feature_car" %} 
+  <form method="post" action="{% url 'car_feature_toggle' slug=car.slug %}" style="display:inline">
+    {% csrf_token %}
+    {% if car.is_featured %}
+      <button class="btn btn-outline">Убрать с витрины</button>
+    {% else %}
+      <button class="btn btn-primary">Вывести на витрину</button>
+    {% endif %}
+  </form>
+{% endif %}
+{% endblock %}
